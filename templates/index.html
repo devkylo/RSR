@@ -238,9 +238,8 @@
             document.querySelector('.theme-toggle').innerText = '☀️ 라이트 모드';
         }
 
-        // 🔥 각 포털별 실제 검색 결과창 URL 매핑 사전
         const searchUrls = {
-            'signal': 'https://search.naver.com/search.naver?query=', // 시그널은 네이버 검색으로 연결
+            'signal': 'https://search.naver.com/search.naver?query=',
             'google': 'https://www.google.com/search?q=',
             'nate': 'https://search.nate.com/search/all.html?q=',
             'zum': 'https://search.zum.com/search.zum?query=',
@@ -252,7 +251,6 @@
                 const response = await fetch('/api/data');
                 const data = await response.json();
 
-                // 렌더링 함수에 포털 키(portalKey) 매개변수 추가
                 const render = (id, list, portalKey) => {
                     const el = document.getElementById(id);
                     if (!list || list.length === 0) {
@@ -261,10 +259,8 @@
                     }
 
                     el.innerHTML = list.slice(0, 10).map((item, i) => {
-                        // 한글 검색어가 깨지지 않도록 안전하게 인코딩 처리
                         const targetUrl = searchUrls[portalKey] + encodeURIComponent(item);
 
-                        // onclick 이벤트를 추가하여 클릭 시 새 창(_blank)에서 검색 결과 열기
                         return `
                             <li onclick="window.open('${targetUrl}', '_blank')">
                                 <span class="rank">${i + 1}</span> ${item}
@@ -273,7 +269,6 @@
                     }).join('');
                 };
 
-                // 각 리스트를 그릴 때 어떤 포털인지 키값을 함께 넘겨줌
                 render("signal-list", data.signal, 'signal');
                 render("google-list", data.google, 'google');
                 render("nate-list", data.nate, 'nate');
@@ -293,5 +288,6 @@
         setInterval(updateDashboard, 10000);
     </script>
 </body>
+
 
 </html>
