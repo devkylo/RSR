@@ -12,4 +12,4 @@ Real‑time Search Word Rankings
 
 [WinSCP]
 1.인스턴스에서 생성된 값으로 로그인 및 file update
-2.필요 설치 파일 생성 후 main.py 실행 (사전에 :5000 포트 값 열리도록 설정)
+2.필요 설치 파일 생성 후 app.py 실행 (사전에 :5000 포트 값 열리도록 설정)
