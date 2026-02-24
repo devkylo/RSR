@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real‑time Search Word Rankings</title>
+    <style>
+        :root {
+            --daum-color: #FACC15;
+            --google-color: #7C6BFF;
+            --nate-color: #E63A2E;
+            --zum-color: #2563EB;
+            --signal-color: #22C55E;
+
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-color: #202124;
+            --list-bg: #f8f9fa;
+            --list-border: #f1f3f4;
+            --list-hover-bg: #ffffff;
+            --rank-color: #adb5bd;
+            --border-color: #e8eaed;
+        }
+
+        body.dark-mode {
+            --bg-color: #18191a;
+            --card-bg: #242526;
+            --text-color: #e4e6eb;
+            --list-bg: #3a3b3c;
+            --list-border: #4e4f50;
+            --list-hover-bg: #4e4f50;
+            --rank-color: #9aa0a6;
+            --border-color: #3a3b3c;
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 10px 20px;
+            overflow-x: auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.2rem;
+            margin: 30px 0 40px 0;
+            font-weight: 800;
+            letter-spacing: -1.5px;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 30px;
+            right: 40px;
+            background: var(--card-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 10px 18px;
+            border-radius: 30px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s;
+        }
+
+        .theme-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(240px, 1fr));
+            gap: 15px;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px 10px 10px 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            height: fit-content;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card h2 {
+            font-size: 1.5rem;
+            margin: 0 0 15px 0;
+            padding-bottom: 12px;
+            border-bottom: 4px solid var(--border-color);
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .card.daum h2 {
+            border-color: var(--daum-color);
+            color: var(--daum-color);
+        }
+
+        .card.google h2 {
+            border-color: var(--google-color);
+            color: var(--google-color);
+        }
+
+        .card.nate h2 {
+            border-color: var(--nate-color);
+            color: var(--nate-color);
+        }
+
+        .card.zum h2 {
+            border-color: var(--zum-color);
+            color: var(--zum-color);
+        }
+
+        .card.signal h2 {
+            border-color: var(--signal-color);
+            color: var(--signal-color);
+        }
+
+        .trend-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .trend-list li {
+            background: var(--list-bg);
+            border: 1px solid var(--list-border);
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 17px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+
+            /* 🔥 커서를 포인터(손가락 모양)로 변경하여 클릭 가능함을 암시 */
+            cursor: pointer;
+        }
+
+        .trend-list li:hover {
+            background: var(--list-hover-bg);
+            border-color: #adb5bd;
+            transform: translateY(-3px) scale(1.01);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+            color: var(--text-color);
+        }
+
+        .rank {
+            font-weight: 800;
+            margin-right: 12px;
+            color: var(--rank-color);
+            min-width: 24px;
+            font-size: 15px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: auto;
+            padding: 30px 0;
+            font-size: 1rem;
+            color: #70757a;
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+
+    <button class="theme-toggle" onclick="toggleTheme()">🌙 다크 모드</button>
+
+    <h1>실시간 검색어 순위 📊</h1>
+
+    <div class="dashboard-container">
+        <div class="card signal">
+            <h2>시그널</h2>
+            <ul id="signal-list" class="trend-list"></ul>
+        </div>
+        <div class="card google">
+            <h2>구글</h2>
+            <ul id="google-list" class="trend-list"></ul>
+        </div>
+        <div class="card nate">
+            <h2>네이트</h2>
+            <ul id="nate-list" class="trend-list"></ul>
+        </div>
+        <div class="card zum">
+            <h2>줌</h2>
+            <ul id="zum-list" class="trend-list"></ul>
+        </div>
+        <div class="card daum">
+            <h2>다음</h2>
+            <ul id="daum-list" class="trend-list"></ul>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p id="last-update">최신 데이터를 동기화 중입니다...</p>
+    </div>
+
+    <script>
+        function toggleTheme() {
+            const body = document.body;
+            const btn = document.querySelector('.theme-toggle');
+            body.classList.toggle('dark-mode');
+
+            if (body.classList.contains('dark-mode')) {
+                btn.innerText = '☀️ 라이트 모드';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                btn.innerText = '🌙 다크 모드';
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-mode');
+            document.querySelector('.theme-toggle').innerText = '☀️ 라이트 모드';
+        }
+
+        // 🔥 각 포털별 실제 검색 결과창 URL 매핑 사전
+        const searchUrls = {
+            'signal': 'https://search.naver.com/search.naver?query=', // 시그널은 네이버 검색으로 연결
+            'google': 'https://www.google.com/search?q=',
+            'nate': 'https://search.nate.com/search/all.html?q=',
+            'zum': 'https://search.zum.com/search.zum?query=',
+            'daum': 'https://search.daum.net/search?q='
+        };
+
+        async function updateDashboard() {
+            try {
+                const response = await fetch('/api/data');
+                const data = await response.json();
+
+                // 렌더링 함수에 포털 키(portalKey) 매개변수 추가
+                const render = (id, list, portalKey) => {
+                    const el = document.getElementById(id);
+                    if (!list || list.length === 0) {
+                        el.innerHTML = "<li style='color:var(--rank-color); font-size:14px; cursor:default;'>데이터 수집 중...</li>";
+                        return;
+                    }
+
+                    el.innerHTML = list.slice(0, 10).map((item, i) => {
+                        // 한글 검색어가 깨지지 않도록 안전하게 인코딩 처리
+                        const targetUrl = searchUrls[portalKey] + encodeURIComponent(item);
+
+                        // onclick 이벤트를 추가하여 클릭 시 새 창(_blank)에서 검색 결과 열기
+                        return `
+                            <li onclick="window.open('${targetUrl}', '_blank')">
+                                <span class="rank">${i + 1}</span> ${item}
+                            </li>
+                        `;
+                    }).join('');
+                };
+
+                // 각 리스트를 그릴 때 어떤 포털인지 키값을 함께 넘겨줌
+                render("signal-list", data.signal, 'signal');
+                render("google-list", data.google, 'google');
+                render("nate-list", data.nate, 'nate');
+                render("zum-list", data.zum, 'zum');
+                render("daum-list", data.daum, 'daum');
+
+                const now = new Date();
+                document.getElementById("last-update").innerText =
+                    `마지막 업데이트: ${now.toLocaleTimeString()} (자동 실시간 갱신 중)`;
+
+            } catch (err) {
+                console.error("데이터 동기화 실패:", err);
+            }
+        }
+
+        updateDashboard();
+        setInterval(updateDashboard, 10000);
+    </script>
+</body>
+
+</html>
